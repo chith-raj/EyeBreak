@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      - name: Core unit tests (swift test)
+        run: swift test --package-path EyeBreakCore
+
+      - name: Xcode project build
+        run: |
+          xcodebuild -project EyeBreak.xcodeproj -scheme EyeBreak \
+            -configuration Debug -destination 'platform=macOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY=- build
+
+      - name: Xcode scheme tests (xcodebuild test)
+        run: |
+          xcodebuild -project EyeBreak.xcodeproj -scheme EyeBreak \
+            -destination 'platform=macOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY=- test
+
+      - name: Command Line Tools build (scripts/build-app.sh)
+        run: scripts/build-app.sh
+
+      - name: Package app
+        run: ditto -c -k --keepParent build/EyeBreak.app build/EyeBreak.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EyeBreak-app
+          path: build/EyeBreak.zip
+          retention-days: 14
