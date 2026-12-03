@@ -33,15 +33,25 @@ jobs:
             -derivedDataPath build/DerivedData \
             CODE_SIGN_IDENTITY=- build
 
-      - name: Xcode scheme tests (xcodebuild test)
+      # Mirrors a Mac without full Xcode: use the standalone Command Line
+      # Tools when the runner has them, otherwise fall back to Xcode's toolchain.
+      - name: Command Line Tools build (scripts/build-app.sh --test)
         run: |
-          xcodebuild -project EyeBreak.xcodeproj -scheme EyeBreak \
-            -destination 'platform=macOS' \
-            -derivedDataPath build/DerivedData \
-            CODE_SIGN_IDENTITY=- test
+          if [ -x /Library/Developer/CommandLineTools/usr/bin/swift ]; then
+            export DEVELOPER_DIR=/Library/Developer/CommandLineTools
+            echo "Using standalone Command Line Tools"
+          else
+            echo "::warning::No standalone Command Line Tools on runner; using Xcode toolchain"
+          fi
+          swift --version
+          rm -rf .build
+          scripts/build-app.sh --test
 
-      - name: Command Line Tools build (scripts/build-app.sh)
-        run: scripts/build-app.sh
+      - name: Inspect app bundle
+        run: |
+          plutil -p build/EyeBreak.app/Contents/Info.plist
+          codesign -dv --entitlements - build/EyeBreak.app 2>&1
+          file build/EyeBreak.app/Contents/MacOS/EyeBreak
 
       - name: Package app
         run: ditto -c -k --keepParent build/EyeBreak.app build/EyeBreak.zip

@@ -43,7 +43,7 @@ All timer logic lives in the `EyeBreakCore` Swift package, which has no UI depen
 cd EyeBreakCore && swift test
 ```
 
-In Xcode, ⌘U on the EyeBreak scheme should run the same tests: the shared scheme references the package test target. This hasn't been confirmed in Xcode yet.
+In Xcode, open the `EyeBreakCore` package and press ⌘U. The app scheme doesn't include the package's tests.
 
 ## Architecture
 

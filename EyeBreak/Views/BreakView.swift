@@ -31,8 +31,9 @@ struct BreakView: View {
                     coordinator.togglePause()
                 } label: {
                     Label(isPaused ? "Resume" : "Pause", systemImage: isPaused ? "play.fill" : "pause.fill")
-                        .frame(minWidth: 72)
+                        .frame(minWidth: 88)
                 }
+                .buttonStyle(AccentButtonStyle())
                 .accessibilityHint(isPaused ? "Continues the break countdown" : "Pauses the break countdown")
 
                 Spacer()

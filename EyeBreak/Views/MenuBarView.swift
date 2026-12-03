@@ -86,9 +86,7 @@ struct MenuBarView: View {
             Text(caption)
                 .font(.callout)
                 .foregroundStyle(.secondary)
-            ProgressView(value: coordinator.fractionRemaining)
-                .progressViewStyle(.linear)
-                .accessibilityHidden(true)
+            AccentProgressBar(fraction: coordinator.fractionRemaining)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(caption)
@@ -110,7 +108,7 @@ struct MenuBarView: View {
                 Label(primaryTitle, systemImage: coordinator.isRunning ? "pause.fill" : "play.fill")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(AccentButtonStyle())
             .keyboardShortcut(.defaultAction)
 
             if coordinator.phase == .resting {
@@ -151,6 +149,7 @@ struct MenuBarView: View {
         ))
             .toggleStyle(.switch)
             .controlSize(.small)
+            .tint(Theme.accent)
 
         switch coordinator.notifications.permission {
         case .denied:
